@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>老登味测试器</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    color: #eee;
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Landing page */
+  #landing {
+    text-align: center;
+    animation: fadeIn 0.8s ease;
+  }
+
+  #landing h1 {
+    font-size: 3em;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #f5af19, #f12711);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+  }
+
+  #landing .subtitle {
+    font-size: 1.2em;
+    color: #aaa;
+    margin-bottom: 40px;
+  }
+
+  .start-btn {
+    background: linear-gradient(135deg, #f5af19, #f12711);
+    border: none;
+    color: white;
+    font-size: 1.4em;
+    padding: 16px 50px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+    box-shadow: 0 4px 20px rgba(245, 175, 25, 0.4);
+  }
+
+  .start-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 30px rgba(245, 175, 25, 0.6);
+  }
+
+  .tea-emoji {
+    font-size: 5em;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  /* Quiz section */
+  #quiz {
+    display: none;
+    width: 100%;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f5af19, #f12711);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .question-number {
+    font-size: 0.9em;
+    color: #888;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: 1.5em;
+    font-weight: 600;
+    margin-bottom: 30px;
+    line-height: 1.5;
+    min-height: 4.5em;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .option-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #eee;
+    font-size: 1.05em;
+    padding: 16px 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+    font-family: inherit;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover {
+    background: rgba(245, 175, 25, 0.15);
+    border-color: rgba(245, 175, 25, 0.4);
+    transform: translateX(6px);
+  }
+
+  .option-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Result section */
+  #result {
+    display: none;
+    text-align: center;
+    width: 100%;
+    animation: fadeIn 0.8s ease;
+  }
+
+  .result-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 40px 30px;
+    backdrop-filter: blur(10px);
+    margin-bottom: 20px;
+  }
+
+  .score-ring {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+
+  .score-ring svg {
+    transform: rotate(-90deg);
+    width: 180px;
+    height: 180px;
+  }
+
+  .score-ring .bg {
+    fill: none;
+    stroke: rgba(255,255,255,0.08);
+    stroke-width: 10;
+  }
+
+  .score-ring .fg {
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.5s ease;
+  }
+
+  .score-number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3em;
+    font-weight: 800;
+  }
+
+  .score-label {
+    font-size: 1.3em;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .score-title {
+    font-size: 1.8em;
+    font-weight: 800;
+    margin-bottom: 16px;
+    background: linear-gradient(90deg, #f5af19, #f12711);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .celebrity {
+    font-size: 1.1em;
+    margin-bottom: 16px;
+    color: #ccc;
+  }
+
+  .celebrity strong {
+    color: #f5af19;
+  }
+
+  .symptoms {
+    text-align: left;
+    margin: 20px 0;
+    padding: 20px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 14px;
+  }
+
+  .symptoms h3 {
+    font-size: 1em;
+    margin-bottom: 12px;
+    color: #f5af19;
+  }
+
+  .symptoms li {
+    margin: 8px 0;
+    font-size: 0.95em;
+    color: #bbb;
+    list-style: none;
+    padding-left: 24px;
+    position: relative;
+  }
+
+  .symptoms li::before {
+    content: attr(data-icon);
+    position: absolute;
+    left: 0;
+  }
+
+  .comment {
+    font-size: 1em;
+    color: #999;
+    font-style: italic;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  .retry-btn {
+    background: transparent;
+    border: 2px solid rgba(245, 175, 25, 0.5);
+    color: #f5af19;
+    font-size: 1.1em;
+    padding: 14px 40px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    margin-top: 10px;
+  }
+
+  .retry-btn:hover {
+    background: rgba(245, 175, 25, 0.1);
+    border-color: #f5af19;
+  }
+
+  .share-btn {
+    background: linear-gradient(135deg, #f5af19, #f12711);
+    border: none;
+    color: white;
+    font-size: 1.1em;
+    padding: 14px 40px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    margin-top: 10px;
+    margin-left: 10px;
+  }
+
+  .share-btn:hover { transform: scale(1.05); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes countUp {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .footer {
+    margin-top: 30px;
+    color: #555;
+    font-size: 0.85em;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Landing -->
+  <div id="landing">
+    <div class="tea-emoji">🫖</div>
+    <h1>老登味测试器</h1>
+    <p class="subtitle">三道题，测出你的老登浓度</p>
+    <br>
+    <button class="start-btn" onclick="startQuiz()">开始测试</button>
+    <p class="footer">纯属娱乐，如有雷同纯属巧合</p>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="question-number" id="qNum"></div>
+    <div class="question-text" id="qText"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <!-- Result -->
+  <div id="result">
+    <div class="result-card">
+      <div class="score-ring">
+        <svg viewBox="0 0 180 180">
+          <circle class="bg" cx="90" cy="90" r="78"/>
+          <circle class="fg" id="scoreArc" cx="90" cy="90" r="78"
+            stroke-dasharray="490" stroke-dashoffset="490"/>
+        </svg>
+        <div class="score-number" id="scoreNum">0</div>
+      </div>
+      <div class="score-title" id="scoreTitle"></div>
+      <div class="celebrity" id="celeb"></div>
+      <div class="symptoms" id="symptoms"></div>
+      <div class="comment" id="comment"></div>
+    </div>
+    <button class="retry-btn" onclick="restart()">再测一次</button>
+    <button class="share-btn" onclick="shareResult()">分享结果</button>
+  </div>
+
+</div>
+
+<script>
+// ========== Question Bank ==========
+const questions = [
+  {
+    q: "周末早上8点，你醒了但没事做，你会？",
+    opts: [
+      { text: "继续睡，周末不到12点不起床", score: 0 },
+      { text: "刷会手机，等饿了再起", score: 10 },
+      { text: "起来泡杯茶，看看新闻联播重播", score: 60 },
+      { text: "已经晨练回来了，正在小区群里发养生文章", score: 95 },
+    ]
+  },
+  {
+    q: "有人在群里发了一个观点你不同意，你会？",
+    opts: [
+      { text: "懒得理，划走了", score: 0 },
+      { text: "打几个字反驳一下", score: 20 },
+      { text: "语音60秒，从历史讲到哲学", score: 75 },
+      { text: "直接打电话过去：「年轻人，你听我说……」", score: 100 },
+    ]
+  },
+  {
+    q: "你对「养生」这件事的态度是？",
+    opts: [
+      { text: "养生？我连早饭都不吃", score: 0 },
+      { text: "偶尔泡个枸杞", score: 20 },
+      { text: "保温杯不离手，红枣枸杞西洋参", score: 65 },
+      { text: "已经开始研究五禽戏和八段锦了", score: 90 },
+    ]
+  },
+  {
+    q: "拍照时你通常怎么站？",
+    opts: [
+      { text: "随便站，无所谓", score: 5 },
+      { text: "比个耶或者摆个pose", score: 10 },
+      { text: "双手背后，微微仰头", score: 80 },
+      { text: "一只手叉腰，一只手指向远方的大好河山", score: 100 },
+    ]
+  },
+  {
+    q: "去饭店吃饭，你会？",
+    opts: [
+      { text: "看看大众点评推荐啥点啥", score: 0 },
+      { text: "随便点点，差不多就行", score: 10 },
+      { text: "把服务员叫来问哪个是招牌菜，再点评一番", score: 55 },
+      { text: "翻开菜单逐页研究，最后说「还是老三样吧」", score: 85 },
+    ]
+  },
+  {
+    q: "发朋友圈时你一般发什么？",
+    opts: [
+      { text: "很少发朋友圈", score: 5 },
+      { text: "偶尔发发自拍、美食", score: 10 },
+      { text: "转发人生感悟和深度好文", score: 70 },
+      { text: "九宫格风景照+感慨万千的长文", score: 95 },
+    ]
+  },
+  {
+    q: "坐出租车/网约车时，你会？",
+    opts: [
+      { text: "戴耳机，全程不说话", score: 0 },
+      { text: "偶尔聊两句", score: 10 },
+      { text: "跟司机聊国际形势和房价", score: 70 },
+      { text: "指挥司机走哪条路，并声称「我在这住了30年」", score: 95 },
+    ]
+  },
+  {
+    q: "你怎么看待年轻人熬夜这件事？",
+    opts: [
+      { text: "我自己就熬夜，有什么好看的", score: 0 },
+      { text: "知道不好但改不了", score: 15 },
+      { text: "摇头叹气：「年轻人不懂爱惜身体」", score: 70 },
+      { text: "逢人就劝，并甩出一篇养生公众号文章", score: 95 },
+    ]
+  },
+  {
+    q: "你的微信头像是？",
+    opts: [
+      { text: "动漫/表情包/猫猫狗狗", score: 0 },
+      { text: "自拍或和朋友的合照", score: 10 },
+      { text: "风景照（山水/日出/大海）", score: 65 },
+      { text: "本人双手背后站在某地标建筑前", score: 100 },
+    ]
+  },
+  {
+    q: "有人请你帮忙看看电脑/手机问题，你会？",
+    opts: [
+      { text: "「我也不太懂啊」", score: 0 },
+      { text: "帮忙看看，搜搜解决方案", score: 10 },
+      { text: "一边修一边感叹「你们年轻人就是不爱惜东西」", score: 70 },
+      { text: "不管会不会都先指点一番，最后说「找个专业的吧」", score: 90 },
+    ]
+  },
+  {
+    q: "你对喝酒这件事的态度是？",
+    opts: [
+      { text: "不喝/很少喝", score: 5 },
+      { text: "朋友聚会喝点啤酒", score: 10 },
+      { text: "开始欣赏白酒的层次和回甘了", score: 70 },
+      { text: "能讲半小时酱香型和浓香型的区别", score: 100 },
+    ]
+  },
+  {
+    q: "走进书店，你最先被什么书吸引？",
+    opts: [
+      { text: "小说/漫画/轻松读物", score: 0 },
+      { text: "技术书/专业书", score: 10 },
+      { text: "历史/传记/大国博弈类", score: 65 },
+      { text: "《曾国藩家书》《资治通鉴》《毛选》三件套", score: 100 },
+    ]
+  },
+  {
+    q: "你平时怎么称呼比你小的人？",
+    opts: [
+      { text: "叫名字/昵称", score: 0 },
+      { text: "「哥们/姐们/兄弟」", score: 15 },
+      { text: "「小X」或「年轻人」", score: 70 },
+      { text: "「来，孩子，听叔跟你说」", score: 100 },
+    ]
+  },
+  {
+    q: "你手机里最常用的App是？",
+    opts: [
+      { text: "抖音/B站/小红书", score: 0 },
+      { text: "微信/微博", score: 15 },
+      { text: "今日头条/学习强国", score: 75 },
+      { text: "全民K歌（专唱《沧海一声笑》《涛声依旧》）", score: 95 },
+    ]
+  },
+  {
+    q: "天气突然变冷，你的第一反应是？",
+    opts: [
+      { text: "不想起床，继续躺", score: 0 },
+      { text: "多穿一件外套", score: 10 },
+      { text: "在家族群里提醒大家注意保暖", score: 65 },
+      { text: "翻出秋裤并开始给所有人打电话：「穿秋裤了吗？」", score: 95 },
+    ]
+  },
+  {
+    q: "你对下一代的教育理念是？",
+    opts: [
+      { text: "我自己还是个孩子呢", score: 0 },
+      { text: "快乐教育，别太卷", score: 15 },
+      { text: "「吃得苦中苦，方为人上人」", score: 70 },
+      { text: "随时准备好了一套「我当年……」的励志故事", score: 95 },
+    ]
+  },
+  {
+    q: "聚会时别人在聊八卦，你会？",
+    opts: [
+      { text: "一起吃瓜", score: 0 },
+      { text: "听听但不发表意见", score: 10 },
+      { text: "把话题引到人生哲理上", score: 75 },
+      { text: "清嗓子：「你们这些都是表象，本质是……」", score: 100 },
+    ]
+  },
+  {
+    q: "你怎么评价自己的穿衣风格？",
+    opts: [
+      { text: "追潮流，经常换风格", score: 0 },
+      { text: "舒服就行，没啥特别的", score: 10 },
+      { text: "开始喜欢中式立领/棉麻风了", score: 70 },
+      { text: "Polo衫扎进裤子+皮带+黑皮鞋，稳重大气", score: 95 },
+    ]
+  },
+];
+
+// ========== Tier Data ==========
+const tiers = [
+  {
+    max: 15,
+    title: "老登绝缘体",
+    color: "#4ade80",
+    celeb: "易烊千玺 / 鹿晗",
+    celebDesc: "浑身散发着年轻的气息，老登与你无关",
+    symptoms: [
+      { icon: "😎", text: "说话从不以「想当年」开头" },
+      { icon: "🎮", text: "熬夜是常态，养生是笑话" },
+      { icon: "📱", text: "朋友圈只发meme和自拍" },
+    ],
+    comment: "你还年轻，珍惜这段没有老登味的时光吧！"
+  },
+  {
+    max: 35,
+    title: "老登萌芽期",
+    color: "#facc15",
+    celeb: "黄晓明 / 雷军",
+    celebDesc: "偶尔流露出一丝不经意的老登气息",
+    symptoms: [
+      { icon: "🍵", text: "偶尔保温杯里泡枸杞" },
+      { icon: "💬", text: "开始在群里转发正能量文章" },
+      { icon: "🤔", text: "看到年轻人会不自觉地想指点两句" },
+    ],
+    comment: "苗头已经出现了，还来得及抢救一下……也许吧。"
+  },
+  {
+    max: 55,
+    title: "老登进行时",
+    color: "#fb923c",
+    celeb: "于谦 / 陈道明",
+    celebDesc: "谈笑间老登味已经挡不住了",
+    symptoms: [
+      { icon: "🫖", text: "茶具从一个杯子升级到了一整套" },
+      { icon: "📸", text: "拍照开始不自觉地背手" },
+      { icon: "📰", text: "每天必看新闻联播和参考消息" },
+      { icon: "🗣️", text: "饭局上不知不觉就开始「传授人生经验」" },
+    ],
+    comment: "你已经在老登的路上稳步前行了，别挣扎了。"
+  },
+  {
+    max: 75,
+    title: "资深老登",
+    color: "#f97316",
+    celeb: "冯小刚 / 窦唯",
+    celebDesc: "老登味已经融入血液，浑然天成",
+    symptoms: [
+      { icon: "🏔️", text: "朋友圈九宫格风景照配感悟长文" },
+      { icon: "🍶", text: "能区分各种白酒的香型和年份" },
+      { icon: "✋", text: "拍照必定一手叉腰或双手背后" },
+      { icon: "📖", text: "书架上摆满了历史和传记" },
+      { icon: "👔", text: "Polo衫已经塞进裤腰带了" },
+    ],
+    comment: "恭喜你，已经是一名合格的老登了。小区里的棋局在等着你。"
+  },
+  {
+    max: 100,
+    title: "究极老登王",
+    color: "#ef4444",
+    celeb: "马云 / 曹德旺 / 张召忠",
+    celebDesc: "你就是老登味的化身，传说中的存在",
+    symptoms: [
+      { icon: "🎤", text: "任何场合都能即兴发表20分钟讲话" },
+      { icon: "🌍", text: "聊天必涉及国际局势和大国博弈" },
+      { icon: "👆", text: "所有建议都以「听我一句劝」开头" },
+      { icon: "📿", text: "手串、茶壶、保温杯三件套随身携带" },
+      { icon: "🏛️", text: "书房挂着「厚德载物」书法作品" },
+      { icon: "🎵", text: "KTV必点《沧海一声笑》《精忠报国》" },
+    ],
+    comment: "你已经超越了老登，成为了老登界的精神领袖。年轻人见到你会自动起立鼓掌。"
+  },
+];
+
+// ========== State ==========
+let currentQuestions = [];
+let currentQ = 0;
+let totalScore = 0;
+let finalScore = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  // Pick 3 random questions
+  currentQuestions = shuffle(questions).slice(0, 3);
+  // Shuffle options within each question
+  currentQuestions.forEach(q => { q.opts = shuffle(q.opts); });
+  currentQ = 0;
+  totalScore = 0;
+  document.getElementById("landing").style.display = "none";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("quiz").style.animation = "none";
+  void document.getElementById("quiz").offsetHeight;
+  document.getElementById("quiz").style.animation = "fadeIn 0.5s ease";
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = currentQuestions[currentQ];
+  document.getElementById("progressFill").style.width = ((currentQ) / 3 * 100) + "%";
+  document.getElementById("qNum").textContent = `第 ${currentQ + 1} / 3 题`;
+  document.getElementById("qText").textContent = q.q;
+
+  const optDiv = document.getElementById("options");
+  optDiv.innerHTML = "";
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOption(opt.score);
+    optDiv.appendChild(btn);
+  });
+}
+
+function selectOption(score) {
+  totalScore += score;
+  currentQ++;
+  if (currentQ >= 3) {
+    // Calculate final score (average of 3 answers, then add some randomness ±5)
+    finalScore = Math.round(totalScore / 3);
+    finalScore += Math.floor(Math.random() * 11) - 5;
+    finalScore = Math.max(0, Math.min(100, finalScore));
+    showResult();
+  } else {
+    document.getElementById("quiz").style.animation = "none";
+    void document.getElementById("quiz").offsetHeight;
+    document.getElementById("quiz").style.animation = "fadeIn 0.4s ease";
+    showQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").style.animation = "none";
+  void document.getElementById("result").offsetHeight;
+  document.getElementById("result").style.animation = "fadeIn 0.8s ease";
+
+  const tier = tiers.find(t => finalScore <= t.max);
+
+  // Animate score ring
+  const circumference = 2 * Math.PI * 78; // ~490
+  const arc = document.getElementById("scoreArc");
+  arc.style.stroke = tier.color;
+  arc.style.strokeDasharray = circumference;
+  arc.style.strokeDashoffset = circumference;
+  setTimeout(() => {
+    const offset = circumference - (finalScore / 100) * circumference;
+    arc.style.strokeDashoffset = offset;
+  }, 100);
+
+  // Animate number
+  const numEl = document.getElementById("scoreNum");
+  numEl.style.color = tier.color;
+  animateNumber(numEl, 0, finalScore, 1200);
+
+  document.getElementById("scoreTitle").textContent = tier.title;
+  document.getElementById("celeb").innerHTML =
+    `同款老登：<strong>${tier.celeb}</strong><br><span style="font-size:0.9em;color:#999">${tier.celebDesc}</span>`;
+
+  const sympDiv = document.getElementById("symptoms");
+  sympDiv.innerHTML = `<h3>你的老登症状：</h3><ul>` +
+    tier.symptoms.map(s => `<li data-icon="${s.icon}">${s.text}</li>`).join("") +
+    `</ul>`;
+
+  document.getElementById("comment").textContent = `"${tier.comment}"`;
+}
+
+function animateNumber(el, start, end, duration) {
+  const startTime = performance.now();
+  function update(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // ease out
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(start + (end - start) * eased);
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+function restart() {
+  document.getElementById("result").style.display = "none";
+  document.getElementById("landing").style.display = "block";
+  document.getElementById("landing").style.animation = "none";
+  void document.getElementById("landing").offsetHeight;
+  document.getElementById("landing").style.animation = "fadeIn 0.5s ease";
+}
+
+function shareResult() {
+  const tier = tiers.find(t => finalScore <= t.max);
+  const text = `我的老登味浓度：${finalScore}分！\n等级：${tier.title}\n同款名人：${tier.celeb}\n\n快来测测你的老登味 🫖`;
+  if (navigator.share) {
+    navigator.share({ title: "老登味测试器", text });
+  } else {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector(".share-btn");
+      btn.textContent = "已复制到剪贴板!";
+      setTimeout(() => { btn.textContent = "分享结果"; }, 2000);
+    });
+  }
+}
+</script>
+</body>
+</html>
